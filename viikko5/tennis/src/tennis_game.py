@@ -8,6 +8,8 @@ class TennisGame:
         self.score = {player1: 0, player2: 0}
 
     def won_point(self, player):
+        if player not in self.score:
+            raise ValueError(f"Unknown player: {player}")
         self.score[player] += 1
 
     def win_or_advantage(self):
@@ -31,7 +33,8 @@ class TennisGame:
             2: "Thirty-All",
         }
 
-        score1, score2 = self.score.values()
+        score1 = self.score[self.player1]
+        score2 = self.score[self.player2]
 
         if score1 != score2:
             return None
@@ -54,10 +57,12 @@ class TennisGame:
         return f"{score_to_string[score1]}-{score_to_string[score2]}"
 
     def get_score(self):
-        if self.win_or_advantage():
-            return self.win_or_advantage()
+        win_or_advantage = self.win_or_advantage()
+        if win_or_advantage:
+            return win_or_advantage
 
-        if self.is_tie():
-            return self.is_tie()
+        is_tie = self.is_tie()
+        if is_tie:
+            return is_tie
 
         return self.get_score_string()
