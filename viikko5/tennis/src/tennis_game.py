@@ -1,55 +1,68 @@
-class TennisGame:
-    def __init__(self, player1_name, player2_name):
-        self.player1_name = player1_name
-        self.player2_name = player2_name
-        self.m_score1 = 0
-        self.m_score2 = 0
+MIN_POINTS_TO_WIN = 4
+POINTS_DIFF_TO_WIN = 2
 
-    def won_point(self, player_name):
-        if player_name == "player1":
-            self.m_score1 = self.m_score1 + 1
-        else:
-            self.m_score2 = self.m_score2 + 1
+class TennisGame:
+    def __init__(self, player1, player2):
+        self.player1 = player1
+        self.player2 = player2
+        self.score = {player1: 0, player2: 0}
+
+    def won_point(self, player):
+        if player not in self.score:
+            raise ValueError(f"Unknown player: {player}")
+        self.score[player] += 1
+
+    def win_or_advantage(self):
+        score1, score2 = self.score[self.player1], self.score[self.player2]
+
+        if score1 < MIN_POINTS_TO_WIN and score2 < MIN_POINTS_TO_WIN:
+            return
+        if score1 - score2 >= POINTS_DIFF_TO_WIN:
+            return f"Win for {self.player1}"
+        if score2 - score1 >= POINTS_DIFF_TO_WIN:
+            return f"Win for {self.player2}"
+        if score1 > score2:
+            return f"Advantage {self.player1}"
+        if score2 > score1:
+            return f"Advantage {self.player2}"
+
+    def is_tie(self):
+        score_list = {
+            0: "Love-All",
+            1: "Fifteen-All",
+            2: "Thirty-All",
+        }
+
+        score1 = self.score[self.player1]
+        score2 = self.score[self.player2]
+
+        if score1 != score2:
+            return None
+
+        if score1 >= 3:
+            return "Deuce"
+
+        return score_list[score1]
+
+    def get_score_string(self):
+        score_to_string = {
+            0: "Love",
+            1: "Fifteen",
+            2: "Thirty",
+            3: "Forty"
+        }
+
+        score1, score2 = self.score[self.player1], self.score[self.player2]
+
+        return f"{score_to_string[score1]}-{score_to_string[score2]}"
 
     def get_score(self):
-        score = ""
-        temp_score = 0
+        win_or_advantage = self.win_or_advantage()
+        if win_or_advantage:
+            return win_or_advantage
 
-        if self.m_score1 == self.m_score2:
-            if self.m_score1 == 0:
-                score = "Love-All"
-            elif self.m_score1 == 1:
-                score = "Fifteen-All"
-            elif self.m_score1 == 2:
-                score = "Thirty-All"
-            else:
-                score = "Deuce"
-        elif self.m_score1 >= 4 or self.m_score2 >= 4:
-            minus_result = self.m_score1 - self. m_score2
+        is_tie = self.is_tie()
+        if is_tie:
+            return is_tie
 
-            if minus_result == 1:
-                score = "Advantage player1"
-            elif minus_result == -1:
-                score = "Advantage player2"
-            elif minus_result >= 2:
-                score = "Win for player1"
-            else:
-                score = "Win for player2"
-        else:
-            for i in range(1, 3):
-                if i == 1:
-                    temp_score = self.m_score1
-                else:
-                    score = score + "-"
-                    temp_score = self.m_score2
-
-                if temp_score == 0:
-                    score = score + "Love"
-                elif temp_score == 1:
-                    score = score + "Fifteen"
-                elif temp_score == 2:
-                    score = score + "Thirty"
-                elif temp_score == 3:
-                    score = score + "Forty"
-
-        return score
+        return self.get_score_string()
