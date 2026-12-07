@@ -9,11 +9,11 @@ class QueryBuilder:
         matchers = self._matchers + (PlaysIn(team),)
         return QueryBuilder(self._query, matchers)
 
-    def has_at_least(self, value, attr):
+    def has_at_least(self, value, attr="goals"):
         matchers = self._matchers + (HasAtLeast(value, attr),)
         return QueryBuilder(self._query, matchers)
 
-    def has_fewer_than(self, value, attr):
+    def has_fewer_than(self, value, attr="goals"):
         matchers = self._matchers + (HasFewerThan(value, attr),)
         return QueryBuilder(self._query, matchers)
 
@@ -25,4 +25,3 @@ class QueryBuilder:
 
     def build(self):
         return self._query(*self._matchers)
-    
