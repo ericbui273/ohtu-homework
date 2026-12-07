@@ -60,5 +60,5 @@ class HasFewerThan:
 
 
 class All:
-    def test(self, player):
+    def test(player):
         return True
