@@ -43,13 +43,13 @@
       </div>
     </form>
 
-    {% if tuomari is not none %}
+    {% if state is not none %}
       <div class="divider"></div>
       <p class="opponent" id="opponent">Vastustaja: {{ opponent }}</p>
       <div class="score">
-        <div><strong>{{ tuomari.ekan_pisteet }}</strong>Sinä / pelaaja 1</div>
-        <div><strong>{{ tuomari.tokan_pisteet }}</strong>{{ opponent }}</div>
-        <div><strong>{{ tuomari.tasapelit }}</strong>Tasapelit</div>
+        <div><strong>{{ state.first_score }}</strong>Sinä / pelaaja 1</div>
+        <div><strong>{{ state.second_score }}</strong>{{ opponent }}</div>
+        <div><strong>{{ state.ties }}</strong>Tasapelit</div>
       </div>
 
       {% if game_over %}

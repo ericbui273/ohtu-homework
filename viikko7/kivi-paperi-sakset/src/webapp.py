@@ -45,11 +45,9 @@ def create_app():
         if game is None:
             return None
 
-        game._start_game()
+        game.start_game()
         GAMES[game_id()] = game
         session["game_type"] = game_type
-        session["game_over"] = False
-        session.pop("winner", None)
         return game
 
     @app.route("/")
@@ -57,15 +55,18 @@ def create_app():
         ensure_current_instance()
         game = get_game()
         game_type = session.get("game_type")
-        tuomari = game._tuomari if game is not None else None
+        state = game.state if game is not None else None
+        winner = None
+        if state is not None and state.winner is not None:
+            winner = "Sinä" if state.winner == "eka" else OPPONENTS.get(game_type)
         return render_template(
             "index.html",
             game_type=game_type,
             opponent=OPPONENTS.get(game_type),
             moves=MOVES,
-            tuomari=tuomari,
-            game_over=session.get("game_over", False),
-            winner=session.get("winner"),
+            state=state,
+            game_over=state.game_over if state is not None else False,
+            winner=winner,
             result=session.pop("result", None),
         )
 
@@ -87,7 +88,7 @@ def create_app():
         if game is None or game_type is None:
             return redirect(url_for("index"))
 
-        if session.get("game_over", False):
+        if game.state.game_over:
             session["result"] = "Peli on jo päättynyt. Aloita uusi peli."
             return redirect(url_for("index"))
 
@@ -96,38 +97,31 @@ def create_app():
             session["result"] = "Virheellinen siirto. Valitse kivi, paperi tai sakset."
             return redirect(url_for("index"))
 
-        if game_type == "a":
+        if game.requires_second_move:
             second_move = request.form.get("second_move")
             if second_move not in MOVES:
                 session["result"] = "Toisen pelaajan siirto puuttuu."
                 return redirect(url_for("index"))
         else:
-            second_move = game._toisen_siirto()
+            second_move = None
 
-        game._tuomari.kirjaa_siirto(first_move, second_move)
-
-        if game_type == "c":
-            game._after_round(first_move, second_move)
-        elif game_type == "b":
-            game._after_round(first_move, second_move)
+        round_result = game.play_round(first_move, second_move)
+        second_move = round_result.second_move
 
         first_name = MOVES[first_move]
         second_name = MOVES[second_move]
         opponent = OPPONENTS[game_type]
         if first_move == second_move:
             outcome = "Tasapeli! Molemmat saavat yhden pisteen."
-        elif game._tuomari._eka_voittaa(first_move, second_move):
+        elif round_result.outcome == "eka":
             outcome = "Sinä voitit kierroksen!"
         else:
             outcome = f"{opponent} voitti kierroksen!"
 
-        if game._tuomari.peli_loppunut():
-            session["game_over"] = True
-            if game._tuomari.voittaja() == "eka":
-                session["winner"] = "Sinä"
+        if round_result.state.game_over:
+            if round_result.state.winner == "eka":
                 outcome = "Peli päättyi! Sinä voitit!"
             else:
-                session["winner"] = opponent
                 outcome = f"Peli päättyi! {opponent} voitti!"
 
         session["result"] = f"Sinä ({first_name}) vastaan {opponent} ({second_name}). {outcome}"
