@@ -14,3 +14,7 @@ class KPSParempiTekoaly(KiviPaperiSakset):
     def _start_game(self):
         self._tuomari = Tuomari()
         self._tekoaly = TekoalyParannettu(10)
+
+    def _after_round(self, ekan_siirto, tokan_siirto):
+        print(f"Tietokone valitsi: {tokan_siirto}")
+        self._tekoaly.aseta_siirto(ekan_siirto)

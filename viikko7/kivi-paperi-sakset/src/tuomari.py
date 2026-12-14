@@ -1,6 +1,7 @@
-
-# Luokka pitää kirjaa ensimmäisen ja toisen pelaajan pisteistä sekä tasapelien määrästä.
 class Tuomari:
+    VOITTORAJAN = 3
+    VOITTOERO = 2
+
     def __init__(self):
         self.ekan_pisteet = 0
         self.tokan_pisteet = 0
@@ -9,10 +10,24 @@ class Tuomari:
     def kirjaa_siirto(self, ekan_siirto, tokan_siirto):
         if self._tasapeli(ekan_siirto, tokan_siirto):
             self.tasapelit = self.tasapelit + 1
+            self.ekan_pisteet = self.ekan_pisteet + 1
+            self.tokan_pisteet = self.tokan_pisteet + 1
         elif self._eka_voittaa(ekan_siirto, tokan_siirto):
             self.ekan_pisteet = self.ekan_pisteet + 1
         else:
             self.tokan_pisteet = self.tokan_pisteet + 1
+
+    def peli_loppunut(self):
+        ero = abs(self.ekan_pisteet-self.tokan_pisteet)
+        return ero >= self.VOITTOERO and (self.ekan_pisteet >= self.VOITTORAJAN or self.tokan_pisteet >= self.VOITTORAJAN)
+
+    def voittaja(self):
+        if self.ekan_pisteet > self.tokan_pisteet:
+            return "eka"
+        elif self.tokan_pisteet > self.ekan_pisteet:
+            return "toka"
+        else:
+            return None
 
     def __str__(self):
         return f"Pelitilanne: {self.ekan_pisteet} - {self.tokan_pisteet}\nTasapelit: {self.tasapelit}"
@@ -24,7 +39,7 @@ class Tuomari:
 
         return False
 
-    # sisäinen metodi joka tarkastaa voittaako eka pelaaja tokan
+    # sisäinen metodi, jolla tarkastaa voittaako eka tokan
     def _eka_voittaa(self, eka, toka):
         if eka == "k" and toka == "s":
             return True

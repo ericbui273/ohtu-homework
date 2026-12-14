@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kivi, paperi, sakset</title>
+  <style>
+    :root { color-scheme: dark; --ink:#f7f1df; --panel:#1c2434; --accent:#ffc857; --muted:#aab4c8; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:system-ui,-apple-system,Segoe UI,sans-serif; background:radial-gradient(circle at top,#26334d,#111827 70%); color:var(--ink); }
+    main { width:min(760px,calc(100% - 32px)); margin:auto; padding:48px 0; }
+    h1 { margin:0 0 8px; font-size:clamp(2rem,7vw,4rem); letter-spacing:-0.04em; }
+    .subtitle { color:var(--muted); margin-bottom:28px; }
+    .panel { background:rgba(28,36,52,.92); border:1px solid rgba(255,255,255,.08); border-radius:20px; padding:24px; box-shadow:0 24px 60px rgba(0,0,0,.24); }
+    .choices { display:flex; flex-wrap:wrap; gap:12px; }
+    button { border:0; border-radius:12px; padding:14px 18px; font-weight:750; cursor:pointer; background:var(--accent); color:#1b1b1b; }
+    button.secondary { background:#394258; color:var(--ink); }
+    .moves { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .moves button { font-size:1.05rem; }
+    select { width:100%; padding:12px; border-radius:10px; border:1px solid #536079; background:#111827; color:var(--ink); }
+    .human-moves { display:grid; grid-template-columns:1fr 1fr auto; gap:12px; align-items:end; }
+    .result { margin:20px 0 0; padding:16px; border-left:4px solid var(--accent); background:#242e42; border-radius:8px; }
+    .opponent { display:inline-block; margin:0 0 16px; padding:8px 12px; border-radius:999px; background:#394258; color:var(--ink); font-weight:700; }
+    .winner { margin:20px 0; padding:18px; border:2px solid var(--accent); border-radius:12px; text-align:center; font-size:1.3rem; font-weight:800; }
+    .score { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:20px 0; }
+    .score div { padding:16px; background:#111827; border-radius:12px; text-align:center; }
+    .score strong { display:block; color:var(--accent); font-size:1.8rem; }
+    form { margin:0; }
+    .divider { height:1px; background:rgba(255,255,255,.08); margin:24px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Kivi, paperi, sakset</h1>
+  <p class="subtitle">Voittoon tarvitaan vähintään 3 pistettä ja 2 pisteen johto. Tasapelissä molemmat saavat pisteen.</p>
+
+  <section class="panel">
+    <form id="start-form" action="{{ url_for('start') }}" method="post">
+      <div class="choices">
+        <button type="submit" name="game_type" value="a">Ihmistä vastaan</button>
+        <button type="submit" name="game_type" value="b">Tekoälyä vastaan</button>
+        <button type="submit" name="game_type" value="c">Parannettua tekoälyä vastaan</button>
+      </div>
+    </form>
+
+    {% if tuomari is not none %}
+      <div class="divider"></div>
+      <p class="opponent" id="opponent">Vastustaja: {{ opponent }}</p>
+      <div class="score">
+        <div><strong>{{ tuomari.ekan_pisteet }}</strong>Sinä / pelaaja 1</div>
+        <div><strong>{{ tuomari.tokan_pisteet }}</strong>{{ opponent }}</div>
+        <div><strong>{{ tuomari.tasapelit }}</strong>Tasapelit</div>
+      </div>
+
+      {% if game_over %}
+        <p class="winner" id="winner">Voittaja: {{ winner }}</p>
+      {% else %}
+        <form id="play-form" action="{{ url_for('play') }}" method="post">
+          {% if game_type == 'a' %}
+            <div class="human-moves">
+              <label>Pelaaja 1
+                <select name="first_move">
+                  {% for move, name in moves.items() %}<option value="{{ move }}">{{ name }}</option>{% endfor %}
+                </select>
+              </label>
+              <label>Pelaaja 2
+                <select name="second_move">
+                  {% for move, name in moves.items() %}<option value="{{ move }}">{{ name }}</option>{% endfor %}
+                </select>
+              </label>
+              <button type="submit">Pelaa kierros</button>
+            </div>
+          {% else %}
+            <div class="moves">
+              {% for move, name in moves.items() %}
+                <button type="submit" name="first_move" value="{{ move }}">{{ name }}</button>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </form>
+      {% endif %}
+
+      <form action="{{ url_for('reset_post') }}" method="post">
+        <button class="secondary" type="submit">Nollaa peli</button>
+      </form>
+    {% endif %}
+
+    {% if result %}
+      <p class="result" id="result">{{ result }}</p>
+    {% endif %}
+  </section>
+</main>
+</body>
+</html>
