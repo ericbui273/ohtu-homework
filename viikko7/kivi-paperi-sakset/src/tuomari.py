@@ -12,10 +12,13 @@ class Tuomari:
             self.tasapelit = self.tasapelit + 1
             self.ekan_pisteet = self.ekan_pisteet + 1
             self.tokan_pisteet = self.tokan_pisteet + 1
+            return "tasapeli"
         elif self._eka_voittaa(ekan_siirto, tokan_siirto):
             self.ekan_pisteet = self.ekan_pisteet + 1
+            return "eka"
         else:
             self.tokan_pisteet = self.tokan_pisteet + 1
+            return "toka"
 
     def peli_loppunut(self):
         ero = abs(self.ekan_pisteet-self.tokan_pisteet)
