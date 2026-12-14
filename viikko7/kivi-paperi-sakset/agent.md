@@ -1,12 +1,3 @@
-Did the agent arrive at a working solution, and how did you make sure of it?
-How much did you have to steer the agent along the way?
-How good were the tests made by the agent?
-Is the code made by the agent understandable, and how did the agent change the code you made in the previous exercise?
-Was it easy to make the change yourself?
-Did the agent follow the instructions of the prompt file? How did you make sure of it, and did the prompt file need to be changed?
-What did the review find, and were the findings justified?
-What new things did you learn?
-
 The agent did arrive at a fairly working solution. I made sure of it by running the newly changed program or tests. I sitll had to steer the agent a few times along the way. The changes are related to the web application interface, the understandability of the code, and some errors found in the robot tests.
 
 The tests made by the agent were fairly good and did their job. Some of the tests still got errors inside, which I had to find out and fix by myself.
